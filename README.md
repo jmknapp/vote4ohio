@@ -44,8 +44,40 @@ cp .env.example .env
    analytics/field auth, and Ask-beta / Ollama configuration.
 
 3. Ensure the MySQL database (default `ohsosvoterfiles`) is loaded with the voter
-   table and any supporting tables. See the `sql/` directory and `docs/` for schema
+   table and any supporting tables.    See the `sql/` directory and `docs/` for schema
    and geocoding setup.
+
+## Data model
+
+The application runs on top of the standard **Ohio Secretary of State public voter
+file**, loaded into a MySQL table named `voters` (one row per registrant, ~139
+columns). The schema is read dynamically at runtime (`SHOW COLUMNS FROM voters`),
+so the app adapts to whatever columns the current export provides.
+
+**Key columns used by the app:**
+
+| Column | Description |
+| --- | --- |
+| `SOS_VOTERID` | Unique state voter ID (used as the detail lookup key) |
+| `FIRST_NAME`, `LAST_NAME` | Registrant name |
+| `RESIDENTIAL_ADDRESS1`, `RESIDENTIAL_CITY`, `RESIDENTIAL_ZIP` | Residential address |
+| `county_name` | County |
+| `DATE_OF_BIRTH` | Birth date |
+| `VOTER_STATUS` | Registration status (e.g. active/inactive) |
+| `PARTY_AFFILIATION` | Party affiliation |
+
+**Election participation columns.** Each past election is its own column named
+`PRIMARY_MMDDYYYY`, `GENERAL_MMDDYYYY`, or `SPECIAL_MMDDYYYY` (e.g.
+`GENERAL_11052024`). The value encodes whether the voter cast a ballot:
+
+- A **non-empty** value means the voter participated in that election.
+- An **empty** string (`''`) means they did not vote.
+- For **primaries**, the value is the ballot party code: `D` = Democratic,
+  `R` = Republican, `L` = Libertarian, `G` = Green, `X` = unaffiliated.
+
+**Supporting tables.** The proximity / canvassing feature relies on geocoded data
+in additional tables (e.g. `voter_geo`, `address_geocode`). See the `sql/` directory
+for their schema and grant scripts, and `docs/geocoding.md` for how they are built.
 
 ## Running
 
