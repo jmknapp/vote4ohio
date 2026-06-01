@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vote4Ohio — Help</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=22">
+</head>
+<body>
+  <header class="site-header site-header-row">
+    <a href="/" class="site-header-logo-link" aria-label="Back to search">
+      <img
+        src="{{ url_for('static', filename='img/nokings-logo.png') }}"
+        alt="No Kings Ohio — Protect My Vote"
+        class="site-header-logo"
+        width="72"
+        height="72"
+      >
+    </a>
+    <div class="site-header-titles">
+      <h1>Vote4Ohio</h1>
+      <p class="tagline">Ohio voter lookup help</p>
+    </div>
+    <a href="/" class="header-help">← Back</a>
+  </header>
+
+  <main class="help-page">
+    <h2>Tips for using the Ohio voter lookup tool</h2>
+    <ul>
+      <li>To find a given voter, start by entering just the last and first name. For uncommon names you can scan the list for city, age, or other identifying info.</li>
+      <li>People are sometimes registered under a nickname (e.g., Liz instead of Elizabeth). Try variations if needed. Wildcard characters <code>*</code> and <code>?</code> may be used: <code>*</code> matches any number of characters, <code>?</code> matches one character. Example: <code>*liz*</code> matches Elizabeth, Liz, Eliza, etc. Search is not case-sensitive.</li>
+      <li>Compound first or last names may be split inconsistently (e.g., Jane Smith-Jones registered as Jane Jones with Smith as middle name). If there is no match, try Jane Smith and Jane Jones.</li>
+      <li>If too many results are returned, add the address. The match must be exactly what is in the secretary of state voter file: <code>123 Main Street</code> will not match <code>123 Main St</code>. Use wildcards, e.g. <code>123 Main*</code>, or search by house number, e.g. <code>123 *</code>. You can also narrow results with city or other fields.</li>
+      <li>In general, leave out punctuation such as periods, hyphens, and commas.</li>
+      <li>On the voter detail page, the voting history grid shows elections voted in by year and month since registration (histories do not go before 2000). Red indicates a Republican primary ballot, blue Democratic, green a general election ballot.</li>
+    </ul>
+    <p class="help-contact">Joe Knapp — <a href="mailto:jmknapp@gmail.com">jmknapp@gmail.com</a></p>
+  </main>
+</body>
+</html>

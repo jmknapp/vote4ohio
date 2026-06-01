@@ -1,0 +1,30 @@
+# Example Apache vhost for analytics at nokings.vote4ohio.com
+# Same Flask app as vote4ohio.com (gunicorn 127.0.0.1:5322).
+# The app serves the analytics dashboard when Host is nokings.vote4ohio.com.
+#
+# Install (adjust paths/certs):
+#   sudo cp docs/nokings-analytics-vhost.conf.example /etc/apache2/sites-available/nokings-vote4ohio.conf
+#   sudo a2ensite nokings-vote4ohio
+#   sudo certbot --apache -d nokings.vote4ohio.com
+#   sudo systemctl reload apache2
+#
+# In /var/www/html/ionic/.env set:
+#   ANALYTICS_PASSWORD=your-secret
+#   ANALYTICS_HOSTS=nokings.vote4ohio.com
+
+<VirtualHost *:80>
+    ServerName nokings.vote4ohio.com
+    Redirect permanent / https://nokings.vote4ohio.com/
+</VirtualHost>
+
+<VirtualHost *:443>
+    ServerName nokings.vote4ohio.com
+
+    SSLEngine on
+    # SSLCertificateFile /etc/letsencrypt/live/nokings.vote4ohio.com/fullchain.pem
+    # SSLCertificateKeyFile /etc/letsencrypt/live/nokings.vote4ohio.com/privkey.pem
+
+    ProxyPreserveHost On
+    ProxyPass / http://127.0.0.1:5322/
+    ProxyPassReverse / http://127.0.0.1:5322/
+</VirtualHost>

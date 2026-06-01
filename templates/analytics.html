@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vote4Ohio — Analytics</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics.css') }}?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="analytics-header">
+    <img
+      src="{{ url_for('static', filename='img/nokings-logo.png') }}"
+      alt="No Kings Ohio"
+      class="analytics-logo"
+      width="56"
+      height="56"
+    >
+    <div>
+      <h1>Vote4Ohio analytics</h1>
+      <p class="analytics-subtitle">Daily activity for the last 14 days</p>
+    </div>
+  </header>
+
+  <main class="analytics-main">
+    <p id="analytics-error" class="analytics-error" hidden></p>
+
+    <section class="chart-section">
+      <h2 class="chart-title">Searches</h2>
+      <div class="chart-wrap">
+        <canvas id="searches-chart" aria-label="Bar chart of daily searches"></canvas>
+      </div>
+      <p id="searches-total" class="analytics-total"></p>
+    </section>
+
+    <section class="chart-section">
+      <h2 class="chart-title">Voter detail views</h2>
+      <div class="chart-wrap">
+        <canvas id="details-chart" aria-label="Bar chart of daily voter detail views"></canvas>
+      </div>
+      <p id="details-total" class="analytics-total"></p>
+    </section>
+  </main>
+
+  <script>
+    (async function () {
+      const errEl = document.getElementById("analytics-error");
+
+      function makeBarChart(canvas, days, label, colors) {
+        const labels = days.map((d) => d.label);
+        const counts = days.map((d) => d.count);
+        return new Chart(canvas, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [{
+              label,
+              data: counts,
+              backgroundColor: colors.fill,
+              borderColor: colors.border,
+              borderWidth: 1,
+              borderRadius: 4,
+            }],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: (items) => {
+                    const i = items[0]?.dataIndex ?? 0;
+                    return days[i]?.date || "";
+                  },
+                },
+              },
+            },
+            scales: {
+              x: {
+                ticks: { maxRotation: 45, minRotation: 0 },
+              },
+              y: {
+                beginAtZero: true,
+                ticks: { precision: 0 },
+                title: { display: true, text: label },
+              },
+            },
+          },
+        });
+      }
+
+      try {
+        const res = await fetch("{{ url_for('api_analytics_daily') }}");
+        if (!res.ok) {
+          throw new Error(res.status === 401 ? "Authentication required." : "Failed to load analytics.");
+        }
+        const data = await res.json();
+        const searches = data.searches?.days || data.days || [];
+        const details = data.details?.days || [];
+        const searchSum = searches.reduce((a, d) => a + d.count, 0);
+        const detailSum = details.reduce((a, d) => a + d.count, 0);
+
+        document.getElementById("searches-total").textContent =
+          `${searchSum} search${searchSum === 1 ? "" : "es"} in this period`;
+        document.getElementById("details-total").textContent =
+          `${detailSum} detail view${detailSum === 1 ? "" : "s"} in this period`;
+
+        makeBarChart(
+          document.getElementById("searches-chart"),
+          searches,
+          "Searches",
+          { fill: "rgba(178, 34, 52, 0.85)", border: "#8f1b29" }
+        );
+        makeBarChart(
+          document.getElementById("details-chart"),
+          details,
+          "Detail views",
+          { fill: "rgba(60, 59, 110, 0.85)", border: "#2d2b52" }
+        );
+      } catch (e) {
+        errEl.textContent = e.message || "Could not load charts.";
+        errEl.hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

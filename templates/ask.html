@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vote4Ohio — Ask (beta)</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=31">
+</head>
+<body class="ask-page">
+  <header class="site-header site-header-row">
+    <a href="/" class="site-header-logo-link" aria-label="Back to search">
+      <img
+        src="{{ url_for('static', filename='img/nokings-logo.png') }}"
+        alt="No Kings Ohio — Protect My Vote"
+        class="site-header-logo"
+        width="72"
+        height="72"
+      >
+    </a>
+    <div class="site-header-titles">
+      <h1>Vote4Ohio</h1>
+      <p class="tagline">Ask about voter data <span class="beta-badge">beta</span></p>
+    </div>
+    <a href="/" class="header-help">← Search</a>
+  </header>
+
+  <main class="ask-main">
+    <div class="ask-intro">
+      <p class="ask-disclaimer">
+        <strong>Experimental.</strong> Type a question in plain English; the system generates SQL,
+        runs a read-only query, and shows results. Answers may be wrong — verify anything important.
+        Rate limits apply.
+      </p>
+      {% if not ask_enabled %}
+      <p class="error">Ask beta is turned off on this server.</p>
+      {% endif %}
+    </div>
+
+    <form id="ask-form" class="ask-form" {% if not ask_enabled %}hidden{% endif %}>
+      <label for="ask-question">
+        <span>Your question</span>
+        <textarea
+          id="ask-question"
+          name="question"
+          rows="4"
+          placeholder="Example: How many voters voted in the May 5, 2026 primary election? Or: How many active voters are in Franklin County?"
+          required
+        ></textarea>
+      </label>
+      <div class="actions">
+        <button type="submit" class="btn primary" id="ask-submit">Ask</button>
+      </div>
+      <p id="ask-error" class="error" hidden></p>
+      <p id="ask-meta" class="ask-meta" hidden></p>
+    </form>
+
+    <section id="ask-results" class="ask-results" hidden>
+      <h2>Generated SQL</h2>
+      <pre id="ask-sql" class="ask-sql"></pre>
+      <h2>Results <span id="ask-count" class="ask-count"></span></h2>
+      <div class="ask-table-wrap">
+        <table id="ask-table" class="ask-table">
+          <thead id="ask-thead"></thead>
+          <tbody id="ask-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/ask.js') }}?v=2"></script>
+</body>
+</html>

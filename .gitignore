@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.vote4ohio.pid
+vote4ohio.log
+data/*.db
+data/geocode_batches/
+data/geocode_results/
+logs/
+logs/voter_geo_build.pid

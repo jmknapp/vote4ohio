@@ -1,0 +1,17 @@
+[Unit]
+Description=Vote4Ohio voter lookup (Flask)
+After=network.target mysql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/html/ionic
+Environment=PATH=/var/www/html/ionic/.venv/bin
+EnvironmentFile=-/var/www/html/ionic/.env
+ExecStart=/var/www/html/ionic/.venv/bin/gunicorn -c /var/www/html/ionic/gunicorn.conf.py app:app
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

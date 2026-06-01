@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vote4Ohio — Voter Lookup</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=30">
+</head>
+<body>
+  <header class="site-header site-header-row">
+    <a href="/" class="site-header-logo-link" aria-label="Back to search">
+      <img
+        src="{{ url_for('static', filename='img/nokings-logo.png') }}"
+        alt="No Kings Ohio — Protect My Vote"
+        class="site-header-logo"
+        width="72"
+        height="72"
+      >
+    </a>
+    <div class="site-header-titles">
+      <h1>Vote4Ohio</h1>
+      <p class="tagline">Ohio voter registration lookup</p>
+    </div>
+    <a href="/help" class="header-help">Help</a>
+  </header>
+
+  <main id="view-search" class="view active">
+    <form id="search-form" class="search-form" autocomplete="off">
+      <label>
+        <span>First name</span>
+        <div class="field-with-clear">
+          <input type="text" name="firstname" id="firstname">
+          <button type="button" class="field-clear" data-for="firstname" aria-label="Clear first name" title="Clear" hidden>×</button>
+        </div>
+      </label>
+      <label>
+        <span>Last name</span>
+        <div class="field-with-clear">
+          <input type="text" name="lastname" id="lastname">
+          <button type="button" class="field-clear" data-for="lastname" aria-label="Clear last name" title="Clear" hidden>×</button>
+        </div>
+      </label>
+      <label>
+        <span>Street address</span>
+        <div class="field-with-clear">
+          <input type="text" name="streetaddress" id="streetaddress">
+          <button type="button" class="field-clear" data-for="streetaddress" aria-label="Clear street address" title="Clear" hidden>×</button>
+        </div>
+      </label>
+      <label>
+        <span>City</span>
+        <div class="field-with-clear">
+          <input type="text" name="city" id="city">
+          <button type="button" class="field-clear" data-for="city" aria-label="Clear city" title="Clear" hidden>×</button>
+        </div>
+      </label>
+      <label>
+        <span>ZIP</span>
+        <div class="field-with-clear">
+          <input type="text" name="zip" id="zip" inputmode="numeric">
+          <button type="button" class="field-clear" data-for="zip" aria-label="Clear ZIP" title="Clear" hidden>×</button>
+        </div>
+      </label>
+      <label>
+        <span>Birthdate</span>
+        <div class="field-with-clear">
+          <input type="text" name="birthdate" id="birthdate" placeholder="mm/dd/yyyy" inputmode="numeric" autocomplete="bday" autocapitalize="off" spellcheck="false" maxlength="10">
+          <button type="button" class="field-clear" data-for="birthdate" aria-label="Clear birthdate" title="Clear" hidden>×</button>
+        </div>
+      </label>
+      <div class="hints-block">
+        <p class="hint">All fields optional.</p>
+        <p class="hint">Wildcards: <code>*</code> = any characters, <code>?</code> = one character</p>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn secondary" id="btn-clear">Clear all</button>
+        <button type="submit" class="btn primary" id="btn-submit">Submit</button>
+      </div>
+      <p id="search-error" class="error" hidden></p>
+    </form>
+  </main>
+
+  <main id="view-results" class="view">
+    <div class="results-bar">
+      <button type="button" class="btn back" id="btn-back">← Back</button>
+      <p id="results-summary" class="results-summary"></p>
+      <a href="/help" class="header-help header-help-inline">Help</a>
+    </div>
+    <ul id="results-list" class="results-list"></ul>
+    <p id="results-error" class="error" hidden></p>
+  </main>
+
+  <main id="view-detail" class="view view-detail">
+    <div class="detail-toolbar">
+      <button type="button" class="detail-back" id="btn-back-detail" aria-label="Back to results">←</button>
+      <span class="detail-toolbar-title">back</span>
+    </div>
+
+    <div id="detail-loading" class="detail-loading" hidden>Loading…</div>
+    <p id="detail-error" class="detail-error" hidden></p>
+
+    <div id="detail-content" hidden>
+      <header class="detail-header">
+        <div id="detail-party-icon" class="detail-party-icon"></div>
+        <div class="detail-header-text">
+          <p id="detail-name" class="detail-name"></p>
+          <p id="detail-address" class="detail-address"></p>
+          <p id="detail-address2" class="detail-address2" hidden></p>
+          <p id="detail-city-line" class="detail-city-line"></p>
+        </div>
+      </header>
+
+      <section class="detail-body">
+        <dl class="detail-fields">
+          <div class="detail-field">
+            <dt>state voter ID:</dt>
+            <dd id="detail-state-id"></dd>
+          </div>
+          <div class="detail-field">
+            <dt>party affiliation:</dt>
+            <dd id="detail-party-label"></dd>
+          </div>
+          <div class="detail-field">
+            <dt>birthdate:</dt>
+            <dd id="detail-birthdate"></dd>
+          </div>
+          <div class="detail-field">
+            <dt>registration date:</dt>
+            <dd id="detail-registration"></dd>
+          </div>
+          <div class="detail-field">
+            <dt>voter status:</dt>
+            <dd id="detail-status"></dd>
+          </div>
+          <div class="detail-field">
+            <dt>last vote:</dt>
+            <dd id="detail-lastvote"></dd>
+          </div>
+          <div class="detail-field">
+            <dt>county:</dt>
+            <dd id="detail-county"></dd>
+          </div>
+          <div class="detail-field">
+            <dt>precinct:</dt>
+            <dd id="detail-precinct"></dd>
+          </div>
+          <div class="detail-field detail-field-block">
+            <dt>districts:</dt>
+            <dd>
+              <ul class="district-list">
+                <li><span>US House:</span> <span id="detail-us-house"></span></li>
+                <li><span>OH House:</span> <span id="detail-oh-house"></span></li>
+                <li><span>OH Senate:</span> <span id="detail-oh-senate"></span></li>
+              </ul>
+            </dd>
+          </div>
+          <div class="detail-field detail-field-block">
+            <dt>voting history:</dt>
+            <dd>
+              <button type="button" class="btn-show-history" id="btn-show-history">SHOW</button>
+              <div id="voting-history" class="voting-history" hidden></div>
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}?v=30"></script>
+</body>
+</html>
